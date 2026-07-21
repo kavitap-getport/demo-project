@@ -1,0 +1,7 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+
+# Build output — keep only the committed plugin upload artifact
+**/dist/*
+!**/dist/index.html
