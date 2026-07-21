@@ -7,6 +7,9 @@ type Props = {
 
 const OPTIONS: { value: DisplayUnit; label: string }[] = [
   { value: "auto", label: "Auto" },
+  { value: "years", label: "Yr" },
+  { value: "months", label: "Mo" },
+  { value: "weeks", label: "Wk" },
   { value: "days", label: "Days" },
   { value: "hours", label: "Hours" },
   { value: "minutes", label: "Min" },

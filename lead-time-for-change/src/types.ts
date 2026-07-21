@@ -39,7 +39,15 @@ export type Params = Record<string, ParamValue>;
 export type SourceUnit = "seconds" | "minutes" | "hours" | "days";
 
 /** Unit the UI renders durations in; "auto" scales to the value's magnitude. */
-export type DisplayUnit = "auto" | "seconds" | "minutes" | "hours" | "days";
+export type DisplayUnit =
+  | "auto"
+  | "seconds"
+  | "minutes"
+  | "hours"
+  | "days"
+  | "weeks"
+  | "months"
+  | "years";
 
 /**
  * Derived from upload-params.json.

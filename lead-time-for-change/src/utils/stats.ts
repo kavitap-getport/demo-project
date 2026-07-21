@@ -91,12 +91,14 @@ export function computeStats(
 
 const HISTOGRAM_EDGES_SECONDS: { label: string; upper: number }[] = [
   { label: "< 1h", upper: 3600 },
-  { label: "1-4h", upper: 4 * 3600 },
-  { label: "4-12h", upper: 12 * 3600 },
-  { label: "12-24h", upper: 24 * 3600 },
+  { label: "1-8h", upper: 8 * 3600 },
+  { label: "8-24h", upper: 24 * 3600 },
   { label: "1-3d", upper: 3 * 86400 },
   { label: "3-7d", upper: 7 * 86400 },
-  { label: "> 7d", upper: Infinity },
+  { label: "1-4w", upper: 4 * 604800 },
+  { label: "1-3mo", upper: 3 * 2592000 },
+  { label: "3-12mo", upper: 12 * 2592000 },
+  { label: "> 1y", upper: Infinity },
 ];
 
 export function buildHistogram(samples: number[]): HistogramBucket[] {

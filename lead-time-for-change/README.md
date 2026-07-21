@@ -8,8 +8,8 @@ Visualize the DORA "Lead Time for Change" metric with time units that adapt auto
 
 ## Features
 
-- **Adaptive time units** — every duration renders in the largest sensible unit (e.g. `2.3 days`, `5.1 hr`, `12 min`, `45 sec`); values scale automatically as they grow or shrink.
-- **Manual unit override** — a segmented toggle (Auto / Days / Hours / Min / Sec) lets the viewer pin a single unit for the whole widget.
+- **Adaptive time units** — every duration renders in the largest sensible unit across the full range, from `45 sec` and `12 min` up to `5.7 yr`, `3.2 mo`, and `6 wk` for very large lead times; values scale automatically as they grow or shrink.
+- **Manual unit override** — a segmented toggle (Auto / Yr / Mo / Wk / Days / Hours / Min / Sec) lets the viewer pin a single unit for the whole widget.
 - **Summary stats** — average, median (p50), p90, fastest, slowest, and change count.
 - **DORA performance tier** — the average is classified as Elite / High / Medium / Low with a colored badge.
 - **Distribution histogram** — Recharts bar chart bucketing changes by duration.

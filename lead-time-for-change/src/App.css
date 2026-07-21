@@ -126,11 +126,16 @@ body {
 /* ── Unit toggle (segmented control) ── */
 .unit-toggle {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 2px;
   gap: 2px;
   background: var(--card2);
   border: 1px solid var(--border);
   border-radius: 999px;
+}
+
+.unit-toggle__btn {
+  white-space: nowrap;
 }
 
 .unit-toggle__btn {

@@ -1,44 +1,73 @@
 import type { DisplayUnit, SourceUnit } from "../types";
 
-const SECONDS_PER: Record<SourceUnit, number> = {
+/** Seconds-per-unit for the units data can be *stored* in. */
+const SOURCE_SECONDS: Record<SourceUnit, number> = {
   seconds: 1,
   minutes: 60,
   hours: 3600,
   days: 86400,
 };
 
-/** Convert a value stored in `unit` into canonical seconds. */
-export function toSeconds(value: number, unit: SourceUnit): number {
-  return value * SECONDS_PER[unit];
-}
+/**
+ * Seconds-per-unit for every unit the UI can *display*. Weeks/months/years let
+ * very large durations stay readable. Months = 30d, years = 365d (calendar
+ * approximations, standard for lead-time reporting).
+ */
+const DISPLAY_SECONDS: Record<Exclude<DisplayUnit, "auto">, number> = {
+  seconds: 1,
+  minutes: 60,
+  hours: 3600,
+  days: 86400,
+  weeks: 604800,
+  months: 2592000,
+  years: 31536000,
+};
 
-/** Convert canonical seconds into the requested unit. */
-export function fromSeconds(seconds: number, unit: SourceUnit): number {
-  return seconds / SECONDS_PER[unit];
-}
-
-type Scaled = { value: number; unit: SourceUnit; unitLabel: string };
-
-const UNIT_LABEL: Record<SourceUnit, string> = {
+const UNIT_LABEL: Record<Exclude<DisplayUnit, "auto">, string> = {
   seconds: "sec",
   minutes: "min",
   hours: "hr",
   days: "days",
+  weeks: "wk",
+  months: "mo",
+  years: "yr",
 };
+
+/** Convert a value stored in `unit` into canonical seconds. */
+export function toSeconds(value: number, unit: SourceUnit): number {
+  return value * SOURCE_SECONDS[unit];
+}
+
+/** Convert canonical seconds into any display unit. */
+export function fromSeconds(
+  seconds: number,
+  unit: Exclude<DisplayUnit, "auto">
+): number {
+  return seconds / DISPLAY_SECONDS[unit];
+}
+
+type Scaled = { value: number; unit: Exclude<DisplayUnit, "auto">; unitLabel: string };
+
+// Largest → smallest, so auto-scaling picks the biggest unit where value >= 1.
+const AUTO_ORDER: Exclude<DisplayUnit, "auto">[] = [
+  "years",
+  "months",
+  "weeks",
+  "days",
+  "hours",
+  "minutes",
+  "seconds",
+];
 
 /**
  * Pick the most human-readable unit for a duration in seconds.
- * Automatically steps down from days → hours → minutes → seconds so a
- * value always reads in the largest unit where it is still >= 1.
+ * Scales dynamically across the full range: from seconds up to years, so both
+ * tiny (45 sec) and huge (5.7 yr) lead times read naturally.
  */
 export function autoScale(seconds: number): Scaled {
   const abs = Math.abs(seconds);
-  let unit: SourceUnit;
-  if (abs >= SECONDS_PER.days) unit = "days";
-  else if (abs >= SECONDS_PER.hours) unit = "hours";
-  else if (abs >= SECONDS_PER.minutes) unit = "minutes";
-  else unit = "seconds";
-
+  const unit =
+    AUTO_ORDER.find((u) => abs >= DISPLAY_SECONDS[u]) ?? "seconds";
   return {
     value: fromSeconds(seconds, unit),
     unit,
@@ -75,8 +104,17 @@ export function formatDuration(
   return `${roundSmart(value)} ${UNIT_LABEL[display]}`;
 }
 
+// Long-form breakdown units (skip weeks/months to avoid ambiguity).
+const LONG_PARTS: { unit: Exclude<DisplayUnit, "auto">; short: string }[] = [
+  { unit: "years", short: "y" },
+  { unit: "days", short: "d" },
+  { unit: "hours", short: "h" },
+  { unit: "minutes", short: "m" },
+  { unit: "seconds", short: "s" },
+];
+
 /**
- * Expanded, multi-part breakdown (e.g. "2d 3h 12m").
+ * Expanded, multi-part breakdown (e.g. "5y 251d", "2d 3h 12m").
  * Useful for tooltips where precision matters more than brevity.
  */
 export function formatDurationLong(seconds: number | null | undefined): string {
@@ -87,18 +125,15 @@ export function formatDurationLong(seconds: number | null | undefined): string {
   const sign = seconds < 0 ? "-" : "";
   const parts: string[] = [];
 
-  const days = Math.floor(remaining / SECONDS_PER.days);
-  remaining -= days * SECONDS_PER.days;
-  const hours = Math.floor(remaining / SECONDS_PER.hours);
-  remaining -= hours * SECONDS_PER.hours;
-  const minutes = Math.floor(remaining / SECONDS_PER.minutes);
-  remaining -= minutes * SECONDS_PER.minutes;
-  const secs = remaining;
+  for (const { unit, short } of LONG_PARTS) {
+    const size = DISPLAY_SECONDS[unit];
+    const amount = Math.floor(remaining / size);
+    if (amount > 0) {
+      parts.push(`${amount}${short}`);
+      remaining -= amount * size;
+    }
+  }
 
-  if (days) parts.push(`${days}d`);
-  if (hours) parts.push(`${hours}h`);
-  if (minutes) parts.push(`${minutes}m`);
-  if (secs || parts.length === 0) parts.push(`${secs}s`);
-
+  if (parts.length === 0) parts.push("0s");
   return sign + parts.slice(0, 3).join(" ");
 }
