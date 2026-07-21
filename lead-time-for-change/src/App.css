@@ -1,0 +1,313 @@
+/* ── Theme: Port host tokens via plugins-sdk (applyThemeCss) ──
+   :root = surfaces, text, borders only.
+   Decorations (badges, chart marks) define color on their class. */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto,
+    Oxygen, Ubuntu, sans-serif;
+  font-size: 13px;
+
+  --bg: var(--background-primary, #f0f2f5);
+  --card: var(--background-dim, #ffffff);
+  --card2: var(--background-dim-transparent, #f7f8fa);
+  --border: var(--border-medium, rgba(0, 0, 0, 0.09));
+  --text: var(--text-high, #111827);
+  --muted: var(--text-medium, #6b7280);
+  --text-faint: var(--text-low, #9ca3af);
+  --radius: 8px;
+
+  --hover-bg: var(--background-dim-transparent, rgba(0, 0, 0, 0.04));
+  --shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* Pill hues (bg = light tint, text = dark label) */
+  --green-bg: var(--color-green-100, #e3f9e1);
+  --green-text: var(--color-green-700, #2f7a29);
+  --lime-bg: var(--color-lime-100, #f2f9df);
+  --lime-text: var(--color-lime-700, #5f7327);
+  --gold-bg: var(--color-gold-100, #fcf5e3);
+  --gold-text: var(--color-gold-700, #736337);
+  --red-bg: var(--color-red-100, #ffe6e1);
+  --red-text: var(--color-red-600, #d1472c);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#plugin-root {
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+#plugin-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 120px;
+  padding: 16px;
+  gap: 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-faint) transparent;
+}
+
+.shell--message {
+  justify-content: flex-start;
+}
+
+.shell::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.shell::-webkit-scrollbar-thumb {
+  background: var(--text-faint);
+  border-radius: 3px;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.muted {
+  color: var(--muted, #6b7280);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toolbar__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toolbar__source {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.toolbar__prop {
+  font-size: 0.8rem;
+}
+
+/* ── Unit toggle (segmented control) ── */
+.unit-toggle {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.unit-toggle__btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.unit-toggle__btn:hover {
+  color: var(--text);
+}
+
+.unit-toggle__btn--active {
+  --active-bg: var(--color-ocean-blue-400, #447cea);
+  background: var(--active-bg);
+  color: #ffffff;
+}
+
+/* ── Stat grid ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.stat-card--primary {
+  grid-column: span 2;
+  background: var(--card);
+  border-color: var(--color-ocean-blue-200, #a9c4f5);
+}
+
+.stat-card__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stat-card__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.stat-card--primary .stat-card__value {
+  font-size: 1.9rem;
+}
+
+/* ── Tier badge ── */
+.tier-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.tier-badge--green {
+  background: var(--green-bg);
+  color: var(--green-text);
+}
+
+.tier-badge--lime {
+  background: var(--lime-bg);
+  color: var(--lime-text);
+}
+
+.tier-badge--gold {
+  background: var(--gold-bg);
+  color: var(--gold-text);
+}
+
+.tier-badge--red {
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+
+/* ── Panels & charts ── */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.panel__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.chart {
+  width: 100%;
+}
+
+/* ── States ── */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 8px;
+}
+
+.state__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.state--error .state__title {
+  color: var(--red-text);
+}
+
+.error__detail {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.btn {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--hover-bg);
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--color-ocean-blue-400, #447cea);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.85em;
+}

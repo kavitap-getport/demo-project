@@ -1,0 +1,27 @@
+{
+  "sourceBlueprint": {
+    "type": "blueprint",
+    "isRequired": true,
+    "label": "Source blueprint"
+  },
+  "leadTimeProperty": {
+    "type": "string",
+    "isRequired": false,
+    "label": "Lead time property"
+  },
+  "sourceUnit": {
+    "type": "string",
+    "isRequired": false,
+    "label": "Source time unit"
+  },
+  "groupByProperty": {
+    "type": "string",
+    "isRequired": false,
+    "label": "Group by property"
+  },
+  "targetHours": {
+    "type": "number",
+    "isRequired": false,
+    "label": "SLO target (hours)"
+  }
+}
